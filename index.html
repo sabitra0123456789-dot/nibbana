@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nibbana - Zen Meditation Sanctuary & Speedtimer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Animated Misty Ambient Backgrounds -->
+  <div class="mist-layer mist-one"></div>
+  <div class="mist-layer mist-two"></div>
+  <div class="stars-layer"></div>
+
+  <div class="app-container">
+    <!-- LEFT PANEL: BREATHING SANCTUARY & PATHWAYS -->
+    <aside class="panel left-panel">
+      <div class="panel-header">
+        <div class="logo">
+          <!-- Geometric Lotus SVG Icon -->
+          <svg class="logo-lotus" viewBox="0 0 100 100" width="30" height="30">
+            <path d="M50 20 C55 35, 65 35, 50 80 C35 35, 45 35, 50 20 Z" fill="url(#gold-grad)" />
+            <path d="M50 35 C65 45, 70 55, 50 80 C30 55, 35 45, 50 35 Z" fill="url(#gold-grad)" opacity="0.8" />
+            <path d="M50 45 C75 55, 75 65, 50 80 C25 65, 25 55, 50 45 Z" fill="url(#gold-grad)" opacity="0.6" />
+            <defs>
+              <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f3e7c4" />
+                <stop offset="100%" stop-color="#d4af37" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <h1>NIBBANA<span>SANCTUARY</span></h1>
+        </div>
+        <p class="subtitle">Awakening & Mindfulness</p>
+      </div>
+
+      <!-- Breathing Controls -->
+      <div class="panel-section">
+        <h3><i class="fa-solid fa-wind"></i> Breathing Rhythms</h3>
+        <div class="breathing-modes">
+          <button class="mode-card active" data-rhythm="sama">
+            <span class="mode-name">Sama Vritti (Equal)</span>
+            <span class="mode-ratio">4s In | 4s Hold | 4s Out | 4s Pause</span>
+          </button>
+          <button class="mode-card" data-rhythm="relax">
+            <span class="mode-name">Pranayama (Deep Relax)</span>
+            <span class="mode-ratio">4s In | 7s Hold | 8s Out</span>
+          </button>
+          <button class="mode-card" data-rhythm="box">
+            <span class="mode-name">Box Breathing</span>
+            <span class="mode-ratio">4s In | 4s Hold | 4s Out | 4s Hold</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Path of Liberation Explorer -->
+      <div class="panel-section scrollable-section">
+        <h3><i class="fa-solid fa-dharmachakra"></i> Path of Liberation</h3>
+        <div class="accordion-container">
+          <!-- Eightfold Path Accordion Item -->
+          <div class="accordion-item">
+            <button class="accordion-trigger">
+              <span>Noble Eightfold Path</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content">
+              <div class="tab-list">
+                <button class="tab-btn active" data-tab="panna">Wisdom (Paññā)</button>
+                <button class="tab-btn" data-tab="sila">Conduct (Sīla)</button>
+                <button class="tab-btn" data-tab="samadhi">Meditation (Samādhi)</button>
+              </div>
+              <div class="tab-contents">
+                <div class="tab-panel active" id="tab-panna">
+                  <p><strong>1. Right View (Sammā Diṭṭhi)</strong>: Understanding the Four Noble Truths and the true nature of impermanence (Anicca).</p>
+                  <p><strong>2. Right Resolve (Sammā Saṅkappa)</strong>: The intention of non-ill will, harmlessness, and renunciation of clinging.</p>
+                </div>
+                <div class="tab-panel" id="tab-sila">
+                  <p><strong>3. Right Speech (Sammā Vācā)</strong>: Abstaining from lying, harsh language, idle chatter, and divisive talk.</p>
+                  <p><strong>4. Right Action (Sammā Kammanta)</strong>: Ethical behavior: abstaining from killing, stealing, and sensory misconduct.</p>
+                  <p><strong>5. Right Livelihood (Sammā Ājīva)</strong>: Engaging in trades that are harmless and support peace for all beings.</p>
+                </div>
+                <div class="tab-panel" id="tab-samadhi">
+                  <p><strong>6. Right Effort (Sammā Vāyāma)</strong>: Preventing unwholesome states and cultivating wholesome qualities.</p>
+                  <p><strong>7. Right Mindfulness (Sammā Sati)</strong>: Four foundations of mindfulness: Body, Feelings, Mind, and Mental Qualities.</p>
+                  <p><strong>8. Right Concentration (Sammā Samādhi)</strong>: Single-pointed mental stillness leading to deep meditative Jhanas.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Four Noble Truths Accordion Item -->
+          <div class="accordion-item">
+            <button class="accordion-trigger">
+              <span>Four Noble Truths</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content font-serif">
+              <p class="truth-item"><strong>1. Dukkha (Suffering exists)</strong>: Life is fundamentally characterized by impermanence and dissatisfaction when we cling.</p>
+              <p class="truth-item"><strong>2. Samudaya (The origin)</strong>: Suffering arises from craving (Taṇhā), aversion, and ignorance.</p>
+              <p class="truth-item"><strong>3. Nirodha (The cessation)</strong>: Suffering ceases when craving is completely extinguished (Nibbāna).</p>
+              <p class="truth-item"><strong>4. Magga (The path)</strong>: The way leading to cessation is the Noble Eightfold Path.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mindfulness History stats -->
+      <div class="session-stats">
+        <div class="stats-row">
+          <div class="stat-pill">
+            <span class="pill-title">Total Sessions</span>
+            <span class="pill-val" id="stats-total-sessions">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="pill-title">Quiet Minutes</span>
+            <span class="pill-val" id="stats-total-minutes">0</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER VISUALIZER: BREATHING LOTUS MANDALA -->
+    <main class="main-content">
+      <div class="visualizer-header">
+        <div class="breathe-stage-hint" id="breathe-stage">REST IN AWARENESS</div>
+        <div class="breathe-timer-bar-container">
+          <div class="breathe-timer-bar" id="breathe-progress"></div>
+        </div>
+      </div>
+
+      <!-- Breathing Geometric Lotus Flower Container -->
+      <div class="lotus-canvas-container">
+        <!-- Circular Ring indicators -->
+        <div class="ripple-ring r1"></div>
+        <div class="ripple-ring r2"></div>
+        <div class="ripple-ring r3"></div>
+
+        <div class="lotus-wrapper" id="lotus-wrapper">
+          <!-- Complex geometric layered lotus SVG -->
+          <svg class="breathing-lotus" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="lotus-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--glow-color)" stop-opacity="0.8" />
+                <stop offset="60%" stop-color="var(--glow-color)" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="var(--glow-color)" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="petal-grad-outer" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#4c1d95" />
+                <stop offset="70%" stop-color="#d4af37" />
+                <stop offset="100%" stop-color="#fef08a" />
+              </linearGradient>
+              <linearGradient id="petal-grad-mid" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#d4af37" />
+              </linearGradient>
+              <linearGradient id="petal-grad-inner" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#d4af37" />
+                <stop offset="100%" stop-color="#ffffff" />
+              </linearGradient>
+            </defs>
+
+            <!-- Radial Background Glow -->
+            <circle cx="100" cy="100" r="85" fill="url(#lotus-glow)" class="bg-glow-circle" />
+
+            <!-- LOTUS LAYER 1: OUTER PETALS (8 petals) -->
+            <g class="lotus-group outer-group">
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(0, 100, 100)" />
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(45, 100, 100)" />
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(90, 100, 100)" />
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(135, 100, 100)" />
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(180, 100, 100)" />
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(225, 100, 100)" />
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(270, 100, 100)" />
+              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(315, 100, 100)" />
+            </g>
+
+            <!-- LOTUS LAYER 2: MIDDLE PETALS (8 petals offset by 22.5 deg) -->
+            <g class="lotus-group mid-group">
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(22.5, 100, 100)" />
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(67.5, 100, 100)" />
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(112.5, 100, 100)" />
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(157.5, 100, 100)" />
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(202.5, 100, 100)" />
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(247.5, 100, 100)" />
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(292.5, 100, 100)" />
+              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(337.5, 100, 100)" />
+            </g>
+
+            <!-- LOTUS LAYER 3: INNER PETALS (Smaller, 6 petals) -->
+            <g class="lotus-group inner-group">
+              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(0, 100, 100)" />
+              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(60, 100, 100)" />
+              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(120, 100, 100)" />
+              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(180, 100, 100)" />
+              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(240, 100, 100)" />
+              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(300, 100, 100)" />
+            </g>
+
+            <!-- Center Stamen (Gold wheel) -->
+            <circle cx="100" cy="100" r="10" fill="#d4af37" stroke="#ffffff" stroke-width="1.5" />
+            <circle cx="100" cy="100" r="4" fill="#07080d" />
+          </svg>
+        </div>
+
+        <div class="visualizer-tips">
+          <p id="breathing-tips">Match your breathing cycle to the lotus expansion</p>
+        </div>
+      </div>
+
+      <!-- DAILY CONTEMPLATION (DHAMMAPADA SECTIONS) -->
+      <footer class="contemplation-card">
+        <div class="card-glow-edge"></div>
+        <div class="quote-header">
+          <span class="quote-badge"><i class="fa-solid fa-quote-left"></i> Dhammapada Contemplation</span>
+          <button id="next-quote-btn" class="icon-btn-small" title="Contemplate another verse">
+            <i class="fa-solid fa-infinity"></i>
+          </button>
+        </div>
+        <blockquote id="quote-text" class="quote-text font-serif">
+          "Mind precedes all mental states. Mind is their chief; they are mind-made. If one speaks or acts with a pure mind, happiness follows like a shadow that never departs."
+        </blockquote>
+        <cite id="quote-reference" class="quote-reference">Dhammapada, Verse 1-2</cite>
+      </footer>
+    </main>
+
+    <!-- RIGHT PANEL: ZEN CONTROLLER & TIMER -->
+    <aside class="panel right-panel">
+      <!-- Tibetan singing bowl trigger -->
+      <div class="panel-section centered-section">
+        <h3><i class="fa-solid fa-bell"></i> Tibetan Singing Bowl</h3>
+        <button id="strike-bowl-btn" class="strike-btn ripple-trigger">
+          <span class="btn-ripple"></span>
+          <div class="strike-label">
+            <i class="fa-solid fa-gong"></i>
+            <span>STRIKE BOWL</span>
+          </div>
+        </button>
+        <p class="section-hint">Synthesized metallic resonance. Strike to begin/end silence.</p>
+      </div>
+
+      <!-- Soundscape Mixer -->
+      <div class="panel-section">
+        <h3><i class="fa-solid fa-sliders"></i> Zen Soundscape Mixer</h3>
+        
+        <!-- Drone Slider -->
+        <div class="mixer-row">
+          <div class="mixer-header">
+            <span><i class="fa-solid fa-waveform"></i> Cosmic Zen Drone</span>
+            <span class="mixer-value" id="val-drone">0%</span>
+          </div>
+          <input type="range" class="mixer-slider" id="slider-drone" min="0" max="100" value="0">
+        </div>
+
+        <!-- Binaural Beats Slider -->
+        <div class="mixer-row">
+          <div class="mixer-header">
+            <span><i class="fa-solid fa-wave-square"></i> Binaural Theta Beats</span>
+            <span class="mixer-value" id="val-beats">0%</span>
+          </div>
+          <input type="range" class="mixer-slider" id="slider-beats" min="0" max="100" value="0">
+        </div>
+
+        <!-- Rain Slider -->
+        <div class="mixer-row">
+          <div class="mixer-header">
+            <span><i class="fa-solid fa-cloud-showers-heavy"></i> Soft Zen Rain</span>
+            <span class="mixer-value" id="val-rain">0%</span>
+          </div>
+          <input type="range" class="mixer-slider" id="slider-rain" min="0" max="100" value="0">
+        </div>
+      </div>
+
+      <!-- Meditation Session Timer -->
+      <div class="panel-section">
+        <h3><i class="fa-solid fa-hourglass-half"></i> Awakening Timer</h3>
+        
+        <div class="timer-display-container">
+          <div class="timer-dial">
+            <svg class="timer-ring" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" class="ring-bg" />
+              <circle cx="60" cy="60" r="54" class="ring-fg" id="timer-progress-ring" />
+            </svg>
+            <div class="timer-time" id="meditation-timer">10:00</div>
+          </div>
+        </div>
+
+        <div class="timer-presets">
+          <button class="preset-btn" data-time="5">5m</button>
+          <button class="preset-btn active" data-time="10">10m</button>
+          <button class="preset-btn" data-time="20">20m</button>
+          <button class="preset-btn" data-time="30">30m</button>
+        </div>
+
+        <div class="timer-actions">
+          <button id="timer-toggle-btn" class="primary-btn pulse-glow">
+            <i class="fa-solid fa-play"></i> Start Meditation
+          </button>
+          <button id="timer-reset-btn" class="secondary-btn">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theme Customizer Section -->
+      <div class="panel-section">
+        <h3><i class="fa-solid fa-palette"></i> Sanctuary Themes</h3>
+        <div class="theme-grid">
+          <button class="theme-card active" data-theme="gold">
+            <span class="theme-indicator gold-ind"></span>
+            <span class="theme-name">Warm Gold</span>
+          </button>
+          <button class="theme-card" data-theme="emerald">
+            <span class="theme-indicator emerald-ind"></span>
+            <span class="theme-name">Emerald Zen</span>
+          </button>
+          <button class="theme-card" data-theme="amethyst">
+            <span class="theme-indicator amethyst-ind"></span>
+            <span class="theme-name">Amethyst Peace</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Notification Banner -->
+  <div id="notification-banner" class="notification-banner hidden">
+    <span id="notification-text">May you be happy.</span>
+  </div>
+
+  <!-- Custom JS Modules -->
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
