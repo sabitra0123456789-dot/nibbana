@@ -1,340 +1,912 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nibbana - Zen Meditation Sanctuary & Speedtimer</title>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tipiṭaka Offline — Pāli Canon Reader</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1C1815">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --ink:#1C1815;
+    --panel:#241F19;
+    --panel-2:#2C261E;
+    --line:#3A3226;
+    --parchment:#EDE6D9;
+    --parchment-dim:#B9AF9C;
+    --saffron:#C68B3C;
+    --saffron-dim:#8C6530;
+    --seal:#8B3A2F;
+    --moss:#6B7A4F;
+    --serif: ui-serif, Georgia, "Noto Serif", "Times New Roman", serif;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --radius: 10px;
+  }
+  [data-theme="parchment"]{
+    --ink:#F1E9D8;
+    --panel:#E8DFC9;
+    --panel-2:#DED3B8;
+    --line:#C9BA96;
+    --parchment:#2B241C;
+    --parchment-dim:#5C5240;
+    --saffron:#9C5F1F;
+    --saffron-dim:#7A4A18;
+    --seal:#7A2F26;
+    --moss:#4F5C38;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--ink); color:var(--parchment); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{display:flex; flex-direction:column; height:100dvh; overflow:hidden;}
+
+  /* ---------- Top bar ---------- */
+  header.topbar{
+    display:flex; align-items:center; gap:10px;
+    padding:12px 14px; border-bottom:1px solid var(--line);
+    background:var(--panel); flex:0 0 auto;
+  }
+  header.topbar .seal{
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--saffron);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  header.topbar .seal::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--seal);}
+  header.topbar h1{
+    font-family:var(--serif); font-size:16px; font-weight:600; margin:0;
+    letter-spacing:.02em; flex:1 1 auto; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  header.topbar button.icon-btn{
+    background:none;border:1px solid var(--line); color:var(--parchment);
+    width:34px;height:34px;border-radius:8px;font-size:15px; cursor:pointer;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  header.topbar button.icon-btn:active{background:var(--panel-2);}
+
+  /* ---------- Views ---------- */
+  .view{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+  .view.hidden{display:none;}
+
+  /* ---------- Home / status ---------- */
+  .home-wrap{padding:18px 16px 40px; max-width:720px; margin:0 auto;}
+  .status-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; margin-bottom:16px;
+  }
+  .status-card h2{font-family:var(--serif); font-size:15px; margin:0 0 8px; color:var(--saffron);}
+  .status-card p{font-size:13.5px; line-height:1.55; color:var(--parchment-dim); margin:0 0 10px;}
+  .progress-track{
+    height:8px;border-radius:6px;background:var(--panel-2);overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .progress-fill{height:100%; background:linear-gradient(90deg,var(--saffron-dim),var(--saffron)); width:0%; transition:width .2s;}
+  .progress-label{font-size:12px; color:var(--parchment-dim); margin-top:6px; display:flex; justify-content:space-between;}
+  .btn{
+    font-family:var(--sans); font-size:14px; font-weight:600; padding:11px 16px;
+    border-radius:8px; border:1px solid var(--saffron); background:var(--saffron);
+    color:#1C1815; cursor:pointer;
+  }
+  .btn:active{opacity:.85;}
+  .btn.secondary{background:none; color:var(--parchment); border-color:var(--line);}
+  .btn:disabled{opacity:.5; cursor:default;}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;}
+
+  .search-box{
+    width:100%; padding:11px 12px; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel-2); color:var(--parchment); font-size:14px; margin-bottom:14px;
+  }
+  .search-box::placeholder{color:var(--parchment-dim);}
+
+  /* ---------- Nav tree ---------- */
+  .pitaka{margin-bottom:10px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--panel);}
+  .pitaka > summary{
+    list-style:none; cursor:pointer; padding:13px 14px; font-family:var(--serif);
+    font-size:15.5px; font-weight:600; display:flex; align-items:center; justify-content:space-between;
+  }
+  .pitaka > summary::-webkit-details-marker{display:none;}
+  .pitaka > summary::after{content:"›"; transform:rotate(90deg); transition:transform .15s; color:var(--saffron); font-size:18px;}
+  .pitaka[open] > summary::after{transform:rotate(270deg);}
+  .pitaka-body{padding:0 8px 10px;}
+
+  details.group{border-top:1px solid var(--line); }
+  details.group:first-child{border-top:none;}
+  details.group > summary{
+    list-style:none; cursor:pointer; padding:10px 8px; font-size:13.5px; font-weight:600;
+    display:flex; align-items:center; gap:8px; color:var(--parchment);
+  }
+  details.group > summary::-webkit-details-marker{display:none;}
+  details.group > summary::before{content:"▸"; color:var(--saffron-dim); font-size:10px; transition:transform .15s;}
+  details.group[open] > summary::before{transform:rotate(90deg);}
+  .group-note{font-size:10.5px; color:var(--parchment-dim); font-weight:400; font-style:italic;}
+  .group-body{padding:2px 0 8px 16px;}
+
+  .node{margin:0;}
+  .node > summary{
+    list-style:none; cursor:pointer; padding:7px 6px; font-size:13px; color:var(--parchment-dim);
+    display:flex; align-items:center; gap:6px;
+  }
+  .node > summary::-webkit-details-marker{display:none;}
+  .node > summary::before{content:"·"; color:var(--saffron-dim);}
+  .node-body{padding-left:14px;}
+
+  .leaf-btn{
+    display:block; width:100%; text-align:left; background:none; border:none;
+    color:var(--parchment); font-family:var(--serif); font-size:14px; padding:8px 6px 8px 16px;
+    cursor:pointer; border-radius:6px;
+  }
+  .leaf-btn:active{background:var(--panel-2);}
+  .leaf-btn .acro{color:var(--saffron); font-family:var(--sans); font-size:11.5px; margin-right:8px;}
+  .leaf-btn .flag{color:var(--parchment-dim); font-size:10.5px; margin-left:6px;}
+
+  .empty-note{padding:24px 16px; text-align:center; color:var(--parchment-dim); font-size:13.5px; line-height:1.6;}
+
+  /* ---------- Reader ---------- */
+  .reader-toolbar{
+    display:flex; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line);
+    background:var(--panel); flex:0 0 auto; overflow-x:auto;
+  }
+  .mode-btn{
+    font-size:12px; padding:7px 12px; border-radius:20px; border:1px solid var(--line);
+    background:none; color:var(--parchment-dim); white-space:nowrap; cursor:pointer;
+  }
+  .mode-btn.active{background:var(--saffron); border-color:var(--saffron); color:#1C1815; font-weight:600;}
+
+  .reader-wrap{max-width:760px; margin:0 auto; padding:22px 18px 60px;}
+  .reader-title{font-family:var(--serif); font-size:20px; margin:0 0 2px; color:var(--parchment);}
+  .reader-sub{font-size:12.5px; color:var(--saffron); margin:0 0 4px; letter-spacing:.03em;}
+  .reader-flag{font-size:12px; color:var(--parchment-dim); font-style:italic; margin:0 0 22px;}
+
+  .seg{margin-bottom:16px;}
+  .seg .pali{font-family:var(--serif); font-size:17px; line-height:1.65; color:var(--parchment);}
+  .seg .en{font-family:var(--serif); font-size:15.5px; line-height:1.6; color:var(--parchment-dim); margin-top:3px;}
+  .seg.pali-only .en{display:none;}
+  .seg.en-only .pali{display:none;}
+  .seg i[lang="pli"]{font-style:italic; color:var(--saffron);}
+  .seg .counter{font-size:10px; vertical-align:super; color:var(--saffron-dim); margin-right:2px;}
+
+  @media (min-width:680px){
+    .seg.side{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:baseline;}
+    .seg.side .en{margin-top:0;}
+  }
+
+  /* ---------- Download modal ---------- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; z-index:50;
+  }
+  .sheet-backdrop.hidden{display:none;}
+  .sheet{
+    background:var(--panel); width:100%; border-radius:16px 16px 0 0; padding:20px 18px 28px;
+    max-height:82vh; overflow-y:auto; border-top:1px solid var(--line);
+  }
+  .sheet h3{font-family:var(--serif); margin:0 0 10px; font-size:17px;}
+  .sheet p{font-size:13.5px; line-height:1.6; color:var(--parchment-dim); margin:0 0 10px;}
+  .sheet ul{margin:0 0 12px; padding-left:18px; font-size:13px; color:var(--parchment-dim); line-height:1.6;}
+  .close-x{position:absolute; right:16px; top:14px; background:none; border:none; color:var(--parchment-dim); font-size:20px;}
+
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+</style>
 </head>
-<body>
-  <!-- Animated Misty Ambient Backgrounds -->
-  <div class="mist-layer mist-one"></div>
-  <div class="mist-layer mist-two"></div>
-  <div class="stars-layer"></div>
+<body data-theme="ink">
+<div id="app">
 
-  <div class="app-container">
-    <!-- LEFT PANEL: BREATHING SANCTUARY & PATHWAYS -->
-    <aside class="panel left-panel">
-      <div class="panel-header">
-        <div class="logo">
-          <!-- Geometric Lotus SVG Icon -->
-          <svg class="logo-lotus" viewBox="0 0 100 100" width="30" height="30">
-            <path d="M50 20 C55 35, 65 35, 50 80 C35 35, 45 35, 50 20 Z" fill="url(#gold-grad)" />
-            <path d="M50 35 C65 45, 70 55, 50 80 C30 55, 35 45, 50 35 Z" fill="url(#gold-grad)" opacity="0.8" />
-            <path d="M50 45 C75 55, 75 65, 50 80 C25 65, 25 55, 50 45 Z" fill="url(#gold-grad)" opacity="0.6" />
-            <defs>
-              <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f3e7c4" />
-                <stop offset="100%" stop-color="#d4af37" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <h1>NIBBANA<span>SANCTUARY</span></h1>
-        </div>
-        <p class="subtitle">Awakening & Mindfulness</p>
-      </div>
+  <header class="topbar">
+    <button class="icon-btn" id="btnBack" title="Back" style="display:none;">‹</button>
+    <div class="seal" id="btnHome" title="Home" role="button" style="cursor:pointer;"></div>
+    <h1 id="topTitle">Tipiṭaka Offline</h1>
+    <button class="icon-btn" id="btnTheme" title="Toggle parchment/ink">◐</button>
+    <button class="icon-btn" id="btnAbout" title="Sources &amp; scope">i</button>
+  </header>
 
-      <!-- Breathing Controls -->
-      <div class="panel-section">
-        <h3><i class="fa-solid fa-wind"></i> Breathing Rhythms</h3>
-        <div class="breathing-modes">
-          <button class="mode-card active" data-rhythm="sama">
-            <span class="mode-name">Sama Vritti (Equal)</span>
-            <span class="mode-ratio">4s In | 4s Hold | 4s Out | 4s Pause</span>
-          </button>
-          <button class="mode-card" data-rhythm="relax">
-            <span class="mode-name">Pranayama (Deep Relax)</span>
-            <span class="mode-ratio">4s In | 7s Hold | 8s Out</span>
-          </button>
-          <button class="mode-card" data-rhythm="box">
-            <span class="mode-name">Box Breathing</span>
-            <span class="mode-ratio">4s In | 4s Hold | 4s Out | 4s Hold</span>
-          </button>
+  <!-- HOME VIEW -->
+  <div class="view" id="viewHome">
+    <div class="home-wrap">
+
+      <div class="status-card" id="downloadCard">
+        <h2 id="dlHeading">Read the Tipiṭaka offline</h2>
+        <p id="dlSub">Download the full Pāli Canon once — root Pāli text plus every published English translation — then read it with no connection at all.</p>
+        <div class="progress-track"><div class="progress-fill" id="dlBar"></div></div>
+        <div class="progress-label"><span id="dlCount">Not started</span><span id="dlSize"></span></div>
+        <div class="btn-row">
+          <button class="btn" id="btnDownload">Download entire canon</button>
+          <button class="btn secondary" id="btnPause" style="display:none;">Pause</button>
         </div>
       </div>
 
-      <!-- Path of Liberation Explorer -->
-      <div class="panel-section scrollable-section">
-        <h3><i class="fa-solid fa-dharmachakra"></i> Path of Liberation</h3>
-        <div class="accordion-container">
-          <!-- Eightfold Path Accordion Item -->
-          <div class="accordion-item">
-            <button class="accordion-trigger">
-              <span>Noble Eightfold Path</span>
-              <i class="fa-solid fa-chevron-down"></i>
-            </button>
-            <div class="accordion-content">
-              <div class="tab-list">
-                <button class="tab-btn active" data-tab="panna">Wisdom (Paññā)</button>
-                <button class="tab-btn" data-tab="sila">Conduct (Sīla)</button>
-                <button class="tab-btn" data-tab="samadhi">Meditation (Samādhi)</button>
-              </div>
-              <div class="tab-contents">
-                <div class="tab-panel active" id="tab-panna">
-                  <p><strong>1. Right View (Sammā Diṭṭhi)</strong>: Understanding the Four Noble Truths and the true nature of impermanence (Anicca).</p>
-                  <p><strong>2. Right Resolve (Sammā Saṅkappa)</strong>: The intention of non-ill will, harmlessness, and renunciation of clinging.</p>
-                </div>
-                <div class="tab-panel" id="tab-sila">
-                  <p><strong>3. Right Speech (Sammā Vācā)</strong>: Abstaining from lying, harsh language, idle chatter, and divisive talk.</p>
-                  <p><strong>4. Right Action (Sammā Kammanta)</strong>: Ethical behavior: abstaining from killing, stealing, and sensory misconduct.</p>
-                  <p><strong>5. Right Livelihood (Sammā Ājīva)</strong>: Engaging in trades that are harmless and support peace for all beings.</p>
-                </div>
-                <div class="tab-panel" id="tab-samadhi">
-                  <p><strong>6. Right Effort (Sammā Vāyāma)</strong>: Preventing unwholesome states and cultivating wholesome qualities.</p>
-                  <p><strong>7. Right Mindfulness (Sammā Sati)</strong>: Four foundations of mindfulness: Body, Feelings, Mind, and Mental Qualities.</p>
-                  <p><strong>8. Right Concentration (Sammā Samādhi)</strong>: Single-pointed mental stillness leading to deep meditative Jhanas.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Four Noble Truths Accordion Item -->
-          <div class="accordion-item">
-            <button class="accordion-trigger">
-              <span>Four Noble Truths</span>
-              <i class="fa-solid fa-chevron-down"></i>
-            </button>
-            <div class="accordion-content font-serif">
-              <p class="truth-item"><strong>1. Dukkha (Suffering exists)</strong>: Life is fundamentally characterized by impermanence and dissatisfaction when we cling.</p>
-              <p class="truth-item"><strong>2. Samudaya (The origin)</strong>: Suffering arises from craving (Taṇhā), aversion, and ignorance.</p>
-              <p class="truth-item"><strong>3. Nirodha (The cessation)</strong>: Suffering ceases when craving is completely extinguished (Nibbāna).</p>
-              <p class="truth-item"><strong>4. Magga (The path)</strong>: The way leading to cessation is the Noble Eightfold Path.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <input class="search-box" id="searchBox" placeholder="Jump to a text — e.g. mn2, dn 1, thig 5.8, patthana">
 
-      <!-- Mindfulness History stats -->
-      <div class="session-stats">
-        <div class="stats-row">
-          <div class="stat-pill">
-            <span class="pill-title">Total Sessions</span>
-            <span class="pill-val" id="stats-total-sessions">0</span>
-          </div>
-          <div class="stat-pill">
-            <span class="pill-title">Quiet Minutes</span>
-            <span class="pill-val" id="stats-total-minutes">0</span>
-          </div>
-        </div>
-      </div>
-    </aside>
+      <div id="navRoot"></div>
 
-    <!-- CENTER VISUALIZER: BREATHING LOTUS MANDALA -->
-    <main class="main-content">
-      <div class="visualizer-header">
-        <div class="breathe-stage-hint" id="breathe-stage">REST IN AWARENESS</div>
-        <div class="breathe-timer-bar-container">
-          <div class="breathe-timer-bar" id="breathe-progress"></div>
-        </div>
-      </div>
-
-      <!-- Breathing Geometric Lotus Flower Container -->
-      <div class="lotus-canvas-container">
-        <!-- Circular Ring indicators -->
-        <div class="ripple-ring r1"></div>
-        <div class="ripple-ring r2"></div>
-        <div class="ripple-ring r3"></div>
-
-        <div class="lotus-wrapper" id="lotus-wrapper">
-          <!-- Complex geometric layered lotus SVG -->
-          <svg class="breathing-lotus" viewBox="0 0 200 200">
-            <defs>
-              <radialGradient id="lotus-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="var(--glow-color)" stop-opacity="0.8" />
-                <stop offset="60%" stop-color="var(--glow-color)" stop-opacity="0.2" />
-                <stop offset="100%" stop-color="var(--glow-color)" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="petal-grad-outer" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stop-color="#4c1d95" />
-                <stop offset="70%" stop-color="#d4af37" />
-                <stop offset="100%" stop-color="#fef08a" />
-              </linearGradient>
-              <linearGradient id="petal-grad-mid" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stop-color="#10b981" />
-                <stop offset="100%" stop-color="#d4af37" />
-              </linearGradient>
-              <linearGradient id="petal-grad-inner" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stop-color="#d4af37" />
-                <stop offset="100%" stop-color="#ffffff" />
-              </linearGradient>
-            </defs>
-
-            <!-- Radial Background Glow -->
-            <circle cx="100" cy="100" r="85" fill="url(#lotus-glow)" class="bg-glow-circle" />
-
-            <!-- LOTUS LAYER 1: OUTER PETALS (8 petals) -->
-            <g class="lotus-group outer-group">
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(0, 100, 100)" />
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(45, 100, 100)" />
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(90, 100, 100)" />
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(135, 100, 100)" />
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(180, 100, 100)" />
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(225, 100, 100)" />
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(270, 100, 100)" />
-              <path d="M100,100 C100,50 120,40 100,20 C80,40 100,50 100,100 Z" fill="url(#petal-grad-outer)" transform="rotate(315, 100, 100)" />
-            </g>
-
-            <!-- LOTUS LAYER 2: MIDDLE PETALS (8 petals offset by 22.5 deg) -->
-            <g class="lotus-group mid-group">
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(22.5, 100, 100)" />
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(67.5, 100, 100)" />
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(112.5, 100, 100)" />
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(157.5, 100, 100)" />
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(202.5, 100, 100)" />
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(247.5, 100, 100)" />
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(292.5, 100, 100)" />
-              <path d="M100,100 C102,60 115,50 100,32 C85,50 98,60 100,100 Z" fill="url(#petal-grad-mid)" transform="rotate(337.5, 100, 100)" />
-            </g>
-
-            <!-- LOTUS LAYER 3: INNER PETALS (Smaller, 6 petals) -->
-            <g class="lotus-group inner-group">
-              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(0, 100, 100)" />
-              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(60, 100, 100)" />
-              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(120, 100, 100)" />
-              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(180, 100, 100)" />
-              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(240, 100, 100)" />
-              <path d="M100,100 C101,70 110,60 100,45 C90,60 99,70 100,100 Z" fill="url(#petal-grad-inner)" transform="rotate(300, 100, 100)" />
-            </g>
-
-            <!-- Center Stamen (Gold wheel) -->
-            <circle cx="100" cy="100" r="10" fill="#d4af37" stroke="#ffffff" stroke-width="1.5" />
-            <circle cx="100" cy="100" r="4" fill="#07080d" />
-          </svg>
-        </div>
-
-        <div class="visualizer-tips">
-          <p id="breathing-tips">Match your breathing cycle to the lotus expansion</p>
-        </div>
-      </div>
-
-      <!-- DAILY CONTEMPLATION (DHAMMAPADA SECTIONS) -->
-      <footer class="contemplation-card">
-        <div class="card-glow-edge"></div>
-        <div class="quote-header">
-          <span class="quote-badge"><i class="fa-solid fa-quote-left"></i> Dhammapada Contemplation</span>
-          <button id="next-quote-btn" class="icon-btn-small" title="Contemplate another verse">
-            <i class="fa-solid fa-infinity"></i>
-          </button>
-        </div>
-        <blockquote id="quote-text" class="quote-text font-serif">
-          "Mind precedes all mental states. Mind is their chief; they are mind-made. If one speaks or acts with a pure mind, happiness follows like a shadow that never departs."
-        </blockquote>
-        <cite id="quote-reference" class="quote-reference">Dhammapada, Verse 1-2</cite>
-      </footer>
-    </main>
-
-    <!-- RIGHT PANEL: ZEN CONTROLLER & TIMER -->
-    <aside class="panel right-panel">
-      <!-- Tibetan singing bowl trigger -->
-      <div class="panel-section centered-section">
-        <h3><i class="fa-solid fa-bell"></i> Tibetan Singing Bowl</h3>
-        <button id="strike-bowl-btn" class="strike-btn ripple-trigger">
-          <span class="btn-ripple"></span>
-          <div class="strike-label">
-            <i class="fa-solid fa-gong"></i>
-            <span>STRIKE BOWL</span>
-          </div>
-        </button>
-        <p class="section-hint">Synthesized metallic resonance. Strike to begin/end silence.</p>
-      </div>
-
-      <!-- Soundscape Mixer -->
-      <div class="panel-section">
-        <h3><i class="fa-solid fa-sliders"></i> Zen Soundscape Mixer</h3>
-        
-        <!-- Drone Slider -->
-        <div class="mixer-row">
-          <div class="mixer-header">
-            <span><i class="fa-solid fa-waveform"></i> Cosmic Zen Drone</span>
-            <span class="mixer-value" id="val-drone">0%</span>
-          </div>
-          <input type="range" class="mixer-slider" id="slider-drone" min="0" max="100" value="0">
-        </div>
-
-        <!-- Binaural Beats Slider -->
-        <div class="mixer-row">
-          <div class="mixer-header">
-            <span><i class="fa-solid fa-wave-square"></i> Binaural Theta Beats</span>
-            <span class="mixer-value" id="val-beats">0%</span>
-          </div>
-          <input type="range" class="mixer-slider" id="slider-beats" min="0" max="100" value="0">
-        </div>
-
-        <!-- Rain Slider -->
-        <div class="mixer-row">
-          <div class="mixer-header">
-            <span><i class="fa-solid fa-cloud-showers-heavy"></i> Soft Zen Rain</span>
-            <span class="mixer-value" id="val-rain">0%</span>
-          </div>
-          <input type="range" class="mixer-slider" id="slider-rain" min="0" max="100" value="0">
-        </div>
-      </div>
-
-      <!-- Meditation Session Timer -->
-      <div class="panel-section">
-        <h3><i class="fa-solid fa-hourglass-half"></i> Awakening Timer</h3>
-        
-        <div class="timer-display-container">
-          <div class="timer-dial">
-            <svg class="timer-ring" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="54" class="ring-bg" />
-              <circle cx="60" cy="60" r="54" class="ring-fg" id="timer-progress-ring" />
-            </svg>
-            <div class="timer-time" id="meditation-timer">10:00</div>
-          </div>
-        </div>
-
-        <div class="timer-presets">
-          <button class="preset-btn" data-time="5">5m</button>
-          <button class="preset-btn active" data-time="10">10m</button>
-          <button class="preset-btn" data-time="20">20m</button>
-          <button class="preset-btn" data-time="30">30m</button>
-        </div>
-
-        <div class="timer-actions">
-          <button id="timer-toggle-btn" class="primary-btn pulse-glow">
-            <i class="fa-solid fa-play"></i> Start Meditation
-          </button>
-          <button id="timer-reset-btn" class="secondary-btn">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Theme Customizer Section -->
-      <div class="panel-section">
-        <h3><i class="fa-solid fa-palette"></i> Sanctuary Themes</h3>
-        <div class="theme-grid">
-          <button class="theme-card active" data-theme="gold">
-            <span class="theme-indicator gold-ind"></span>
-            <span class="theme-name">Warm Gold</span>
-          </button>
-          <button class="theme-card" data-theme="emerald">
-            <span class="theme-indicator emerald-ind"></span>
-            <span class="theme-name">Emerald Zen</span>
-          </button>
-          <button class="theme-card" data-theme="amethyst">
-            <span class="theme-indicator amethyst-ind"></span>
-            <span class="theme-name">Amethyst Peace</span>
-          </button>
-        </div>
-      </div>
-    </aside>
+    </div>
   </div>
 
-  <!-- Notification Banner -->
-  <div id="notification-banner" class="notification-banner hidden">
-    <span id="notification-text">May you be happy.</span>
+  <!-- READER VIEW -->
+  <div class="view hidden" id="viewReader">
+    <div class="reader-toolbar">
+      <button class="mode-btn active" data-mode="both">Pāli + English</button>
+      <button class="mode-btn" data-mode="pali">Pāli only</button>
+      <button class="mode-btn" data-mode="en">English only</button>
+    </div>
+    <div class="reader-wrap" id="readerContent"></div>
   </div>
 
-  <!-- Custom JS Modules -->
-  <script src="audio.js"></script>
-  <script src="app.js"></script>
+</div>
+
+<!-- About sheet -->
+<div class="sheet-backdrop hidden" id="aboutSheet">
+  <div class="sheet" style="position:relative;">
+    <button class="close-x" id="closeAbout">×</button>
+    <h3>Sources &amp; scope</h3>
+    <p><strong>Root Pāli text</strong> is the Mahāsaṅgīti edition, and <strong>English translations</strong> are the published segmented (Bilara) translations — both sourced directly from SuttaCentral's public <code>bilara-data</code> repository at download time, then stored on this device. Navigation structure comes from SuttaCentral's <code>sc-data</code> repository. Nothing is bundled in advance; everything is fetched fresh from source and cached locally.</p>
+    <p><strong>English coverage is partial</strong> — this mirrors what SuttaCentral itself has published, honestly, rather than papering over gaps:</p>
+    <ul>
+      <li>Complete: Dīgha, Majjhima, Saṁyutta, Aṅguttara Nikāyas (Bhikkhu Sujato); full Vinaya Piṭaka (Ajahn Brahmali); Dhammapada, Udāna, Itivuttaka, Suttanipāta, Khuddakapāṭha, Cariyāpiṭaka (Sujato); Theragāthā/Therīgāthā (Sujato &amp; Walton / Soma); Milindapañha (Kelly); Petavatthu (Kovilo).</li>
+      <li><strong>No published English translation on SuttaCentral</strong>: the entire Abhidhamma Piṭaka, and Jātaka, Apadāna, Buddhavaṁsa, Nidessa, Paṭisambhidāmagga. These download and display in Pāli only.</li>
+    </ul>
+    <p><strong>A canonical note:</strong> Nettippakaraṇa, Peṭakopadesa, and Milindapañha are included here under Khuddaka Nikāya (as SuttaCentral organizes them, following Burmese tradition), but they are not part of the Sri Lankan/Thai canonical reckoning and are best treated as para-canonical / commentarial-adjacent rather than buddhavacana proper. They're marked accordingly in the tree.</p>
+    <p style="margin-top:14px;">Built as a static, installable web app. Once the download finishes, everything — app and text — works with no network at all.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const STRUCT_BASE = 'https://raw.githubusercontent.com/suttacentral/sc-data/main/structure/tree/';
+const EXTRA_INFO_URL = 'https://raw.githubusercontent.com/suttacentral/sc-data/main/structure/text_extra_info.json';
+const BILARA_BASE = 'https://raw.githubusercontent.com/suttacentral/bilara-data/published/';
+const GH_TREE_API = 'https://api.github.com/repos/suttacentral/bilara-data/git/trees/published?recursive=1';
+const AUTHOR_PRIORITY = ['sujato','brahmali','patton','kovilo','anandajoti','kelly','soma','suddhaso'];
+
+const PITAKAS = [
+  { id:'sutta', label:'Sutta Piṭaka', groups:[
+      { id:'dn', label:'Dīgha Nikāya', tree:'sutta/dn-tree.json' },
+      { id:'mn', label:'Majjhima Nikāya', tree:'sutta/mn-tree.json' },
+      { id:'sn', label:'Saṁyutta Nikāya', tree:'sutta/sn-tree.json' },
+      { id:'an', label:'Aṅguttara Nikāya', tree:'sutta/an-tree.json' },
+      { id:'kn', label:'Khuddaka Nikāya', isFolder:true, children:[
+          { id:'kp', label:'Khuddakapāṭha', tree:'sutta/kp-tree.json' },
+          { id:'dhp', label:'Dhammapada', tree:'sutta/dhp-tree.json' },
+          { id:'ud', label:'Udāna', tree:'sutta/ud-tree.json' },
+          { id:'iti', label:'Itivuttaka', tree:'sutta/iti-tree.json' },
+          { id:'snp', label:'Suttanipāta', tree:'sutta/snp-tree.json' },
+          { id:'vv', label:'Vimānavatthu', tree:'sutta/vv-tree.json' },
+          { id:'pv', label:'Petavatthu', tree:'sutta/pv-tree.json' },
+          { id:'thag', label:'Theragāthā', tree:'sutta/thag-tree.json' },
+          { id:'thig', label:'Therīgāthā', tree:'sutta/thig-tree.json' },
+          { id:'tha-ap', label:'Therāpadāna', tree:'sutta/tha-ap-tree.json' },
+          { id:'thi-ap', label:'Therīapadāna', tree:'sutta/thi-ap-tree.json' },
+          { id:'bv', label:'Buddhavaṁsa', tree:'sutta/bv-tree.json' },
+          { id:'cp', label:'Cariyāpiṭaka', tree:'sutta/cp-tree.json' },
+          { id:'ja', label:'Jātaka', tree:'sutta/ja-tree.json' },
+          { id:'mnd', label:'Mahāniddesa', tree:'sutta/mnd-tree.json' },
+          { id:'cnd', label:'Cūḷaniddesa', tree:'sutta/cnd-tree.json' },
+          { id:'ps', label:'Paṭisambhidāmagga', tree:'sutta/ps-tree.json' },
+          { id:'ne', label:'Nettippakaraṇa', tree:'sutta/ne-tree.json', note:'para-canonical' },
+          { id:'pe', label:'Peṭakopadesa', tree:'sutta/pe-tree.json', note:'para-canonical' },
+          { id:'mil', label:'Milindapañha', tree:'sutta/mil-tree.json', note:'para-canonical' }
+      ]}
+  ]},
+  { id:'vinaya', label:'Vinaya Piṭaka', groups:[
+      { id:'pli-tv-bu-pm', label:'Bhikkhu Pātimokkha', tree:'vinaya/pli-tv-bu-pm-tree.json' },
+      { id:'pli-tv-bi-pm', label:'Bhikkhunī Pātimokkha', tree:'vinaya/pli-tv-bi-pm-tree.json' },
+      { id:'pli-tv-bu-vb', label:'Bhikkhu Vibhaṅga', tree:'vinaya/pli-tv-bu-vb-tree.json' },
+      { id:'pli-tv-bi-vb', label:'Bhikkhunī Vibhaṅga', tree:'vinaya/pli-tv-bi-vb-tree.json' },
+      { id:'pli-tv-kd', label:'Khandhaka', tree:'vinaya/pli-tv-kd-tree.json' },
+      { id:'pli-tv-pvr', label:'Parivāra', tree:'vinaya/pli-tv-pvr-tree.json' }
+  ]},
+  { id:'abhidhamma', label:'Abhidhamma Piṭaka', groups:[
+      { id:'ds', label:'Dhammasaṅgaṇī', tree:'abhidhamma/ds-tree.json' },
+      { id:'vb', label:'Vibhaṅga', tree:'abhidhamma/vb-tree.json' },
+      { id:'dt', label:'Dhātukathā', tree:'abhidhamma/dt-tree.json' },
+      { id:'pp', label:'Puggalapaññatti', tree:'abhidhamma/pp-tree.json' },
+      { id:'kv', label:'Kathāvatthu', tree:'abhidhamma/kv-tree.json' },
+      { id:'ya', label:'Yamaka', tree:'abhidhamma/ya-tree.json' },
+      { id:'patthana', label:'Paṭṭhāna', tree:'abhidhamma/patthana-tree.json' }
+  ]}
+];
+
+/* ============================================================
+   INDEXEDDB
+   ============================================================ */
+const DB_NAME = 'tipitaka-offline';
+const DB_VERSION = 1;
+let dbp = new Promise((resolve, reject) => {
+  const req = indexedDB.open(DB_NAME, DB_VERSION);
+  req.onupgradeneeded = () => {
+    const db = req.result;
+    if (!db.objectStoreNames.contains('texts')) db.createObjectStore('texts', { keyPath: 'uid' });
+    if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+  };
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+
+async function idbGet(store, key){
+  const db = await dbp;
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly').objectStore(store).get(key);
+    tx.onsuccess = () => res(tx.result);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbPut(store, val, key){
+  const db = await dbp;
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite').objectStore(store);
+    const r = key !== undefined ? tx.put(val, key) : tx.put(val);
+    r.onsuccess = () => res();
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbAllKeys(store){
+  const db = await dbp;
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly').objectStore(store).getAllKeys();
+    tx.onsuccess = () => res(tx.result);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* ============================================================
+   FETCH HELPERS
+   ============================================================ */
+async function fetchJSON(url){
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+  return r.json();
+}
+
+/* ============================================================
+   NAV STRUCTURE (small files: tree shapes + acronyms + titles)
+   ============================================================ */
+let extraInfoMap = null;   // uid -> {acronym, volpage}
+let namesMap = null;       // uid -> English title
+const treeCache = {};      // relative tree path -> parsed json
+
+async function loadExtraInfo(){
+  if (extraInfoMap) return extraInfoMap;
+  extraInfoMap = new Map();
+  try{
+    const cached = await idbGet('meta', 'extraInfo');
+    let arr;
+    if (cached) arr = cached;
+    else {
+      arr = await fetchJSON(EXTRA_INFO_URL);
+      await idbPut('meta', arr, 'extraInfo');
+    }
+    arr.forEach(e => extraInfoMap.set(e.uid, e));
+  }catch(e){ console.warn('extra info unavailable', e); }
+  return extraInfoMap;
+}
+
+async function loadNamesMap(){
+  if (namesMap) return namesMap;
+  const cached = await idbGet('meta', 'namesMap');
+  if (cached){ namesMap = new Map(cached); return namesMap; }
+  namesMap = new Map();
+  // discovered lazily during manifest build (see buildManifest); until then empty
+  return namesMap;
+}
+
+async function loadTree(relPath){
+  if (treeCache[relPath]) return treeCache[relPath];
+  const cached = await idbGet('meta', 'tree:' + relPath);
+  if (cached){ treeCache[relPath] = cached; return cached; }
+  const data = await fetchJSON(STRUCT_BASE + relPath);
+  treeCache[relPath] = data;
+  idbPut('meta', data, 'tree:' + relPath).catch(()=>{});
+  return data;
+}
+
+/* Recursively walk a parsed tree node ({label:[...]} or leaf string) into
+   {label, uid, children:[...]} shape for rendering. */
+function walkTreeNode(node){
+  if (typeof node === 'string') return { uid: node, children: null };
+  const key = Object.keys(node)[0];
+  const kids = node[key].map(walkTreeNode);
+  return { uid: key, children: kids };
+}
+
+/* ============================================================
+   MANIFEST (GitHub tree API — one call, gives every file path/size)
+   ============================================================ */
+let manifestPromise = null;
+function isRootPali(path){
+  return path.startsWith('root/pli/ms/') && path.endsWith('.json') &&
+    (path.includes('/sutta/')||path.includes('/vinaya/')||path.includes('/abhidhamma/')) &&
+    !path.includes('/name/');
+}
+function isEnglishTx(path){
+  return path.startsWith('translation/en/') && path.endsWith('.json') &&
+    (path.includes('/sutta/')||path.includes('/vinaya/')||path.includes('/abhidhamma/')) &&
+    !path.includes('/name/');
+}
+function isEnglishName(path){
+  return path.startsWith('translation/en/') && path.includes('/name/') && path.endsWith('.json');
+}
+
+async function buildManifest(){
+  if (manifestPromise) return manifestPromise;
+  manifestPromise = (async () => {
+    const cached = await idbGet('meta', 'manifest');
+    if (cached) return cached;
+
+    const data = await fetchJSON(GH_TREE_API);
+    const tree = data.tree || [];
+
+    const rootMap = new Map();   // uid -> {path, size}
+    const enMap = new Map();     // uid -> {path, size, author}
+    const nameFiles = [];
+
+    for (const f of tree){
+      if (f.type !== 'blob') continue;
+      if (isRootPali(f.path)){
+        const base = f.path.split('/').pop();
+        const uid = base.replace(/_root-pli-ms\.json$/, '');
+        rootMap.set(uid, { path: f.path, size: f.size || 0 });
+      } else if (isEnglishTx(f.path)){
+        const base = f.path.split('/').pop();
+        const m = base.match(/^(.*)_translation-en-([a-z0-9-]+)\.json$/);
+        if (!m) continue;
+        const uid = m[1], author = m[2];
+        const existing = enMap.get(uid);
+        const prio = AUTHOR_PRIORITY.indexOf(author);
+        const existingPrio = existing ? AUTHOR_PRIORITY.indexOf(existing.author) : 999;
+        if (!existing || (prio !== -1 && (existingPrio === -1 || prio < existingPrio))){
+          enMap.set(uid, { path: f.path, size: f.size || 0, author });
+        }
+      } else if (isEnglishName(f.path)){
+        nameFiles.push(f.path);
+      }
+    }
+
+    const manifest = {
+      root: Array.from(rootMap.entries()),
+      en: Array.from(enMap.entries()),
+      nameFiles
+    };
+    await idbPut('meta', manifest, 'manifest');
+    return manifest;
+  })();
+  return manifestPromise;
+}
+
+async function loadNames(manifest){
+  const map = await loadNamesMap();
+  if (map.size > 0) return map;
+  // fetch all small name files (sorted so sujato's entries win on collision)
+  const files = manifest.nameFiles.slice().sort((a,b) => {
+    const pa = a.includes('/sujato/') ? 0 : 1;
+    const pb = b.includes('/sujato/') ? 0 : 1;
+    return pa - pb;
+  });
+  const CONC = 8; let i = 0;
+  async function worker(){
+    while (i < files.length){
+      const path = files[i++];
+      try{
+        const j = await fetchJSON(BILARA_BASE + path);
+        for (const k in j){
+          const uid = k.split(':')[1] ? k.split(':')[1].split('.').pop() : null;
+          if (uid && !map.has(uid)) map.set(uid, (j[k]||'').trim());
+        }
+      }catch(e){ /* ignore individual failures */ }
+    }
+  }
+  await Promise.all(Array.from({length:CONC}, worker));
+  await idbPut('meta', Array.from(map.entries()), 'namesMap');
+  return map;
+}
+
+/* ============================================================
+   DOWNLOAD MANAGER
+   ============================================================ */
+let downloadState = { running:false, paused:false, done:0, total:0, bytesDone:0, bytesTotal:0 };
+
+function fmtBytes(n){
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(0) + ' KB';
+  return (n/1024/1024).toFixed(1) + ' MB';
+}
+
+function updateDownloadUI(){
+  const bar = document.getElementById('dlBar');
+  const count = document.getElementById('dlCount');
+  const size = document.getElementById('dlSize');
+  const pct = downloadState.total ? Math.round(100*downloadState.done/downloadState.total) : 0;
+  bar.style.width = pct + '%';
+  if (downloadState.total === 0){
+    count.textContent = 'Not started';
+  } else if (downloadState.done >= downloadState.total){
+    count.textContent = 'Complete — ' + downloadState.total.toLocaleString() + ' texts stored offline';
+  } else {
+    count.textContent = (downloadState.running ? (downloadState.paused ? 'Paused ' : 'Downloading… ') : 'Incomplete ') +
+      downloadState.done.toLocaleString() + ' / ' + downloadState.total.toLocaleString();
+  }
+  size.textContent = downloadState.bytesTotal ? fmtBytes(downloadState.bytesDone) + ' / ' + fmtBytes(downloadState.bytesTotal) : '';
+}
+
+async function startDownload(){
+  const btn = document.getElementById('btnDownload');
+  const pauseBtn = document.getElementById('btnPause');
+  btn.disabled = true;
+  btn.textContent = 'Preparing…';
+  pauseBtn.style.display = 'inline-block';
+
+  let manifest;
+  try{
+    manifest = await buildManifest();
+    await loadNames(manifest);
+    await loadExtraInfo();
+  }catch(e){
+    console.warn('manifest build failed', e);
+    btn.disabled = false;
+    btn.textContent = 'Try again';
+    pauseBtn.style.display = 'none';
+    document.getElementById('dlSub').textContent =
+      'Couldn\u2019t reach GitHub to prepare the download (no connection, or its hourly API limit was hit — that resets within the hour). Try again shortly.';
+    return;
+  }
+
+  const rootMap = new Map(manifest.root);
+  const enMap = new Map(manifest.en);
+  const allUids = Array.from(rootMap.keys());
+
+  const existing = new Set(await idbAllKeys('texts'));
+  const queue = allUids.filter(u => !existing.has(u));
+
+  let bytesTotal = 0, bytesDone = 0;
+  allUids.forEach(u => {
+    bytesTotal += (rootMap.get(u)?.size || 0);
+    if (enMap.has(u)) bytesTotal += (enMap.get(u).size || 0);
+  });
+  existing.forEach(u => {
+    bytesDone += (rootMap.get(u)?.size || 0);
+    if (enMap.has(u)) bytesDone += (enMap.get(u).size || 0);
+  });
+
+  downloadState = { running:true, paused:false, done: existing.size, total: allUids.length, bytesDone, bytesTotal };
+  btn.textContent = 'Downloading…';
+  updateDownloadUI();
+
+  const CONCURRENCY = 10;
+  let idx = 0;
+  let stop = false;
+  pauseBtn.onclick = () => {
+    stop = true;
+    downloadState.paused = true;
+    pauseBtn.style.display = 'none';
+    btn.disabled = false;
+    btn.textContent = 'Resume download';
+    updateDownloadUI();
+  };
+
+  async function worker(){
+    while (idx < queue.length && !stop){
+      const uid = queue[idx++];
+      try{
+        const rInfo = rootMap.get(uid);
+        const eInfo = enMap.get(uid);
+        const [pali, en] = await Promise.all([
+          fetchJSON(BILARA_BASE + rInfo.path),
+          eInfo ? fetchJSON(BILARA_BASE + eInfo.path) : Promise.resolve(null)
+        ]);
+        await idbPut('texts', { uid, pali, en, enAuthor: eInfo ? eInfo.author : null });
+        downloadState.done++;
+        downloadState.bytesDone += (rInfo.size||0) + (eInfo ? (eInfo.size||0) : 0);
+      }catch(e){
+        console.warn('failed to fetch', uid, e);
+      }
+      updateDownloadUI();
+    }
+  }
+
+  await Promise.all(Array.from({length:CONCURRENCY}, worker));
+
+  downloadState.running = false;
+  updateDownloadUI();
+  if (!stop){
+    btn.textContent = 'Re-check for updates';
+    btn.disabled = false;
+    pauseBtn.style.display = 'none';
+    document.getElementById('dlHeading').textContent = 'Offline canon ready';
+    document.getElementById('dlSub').textContent = 'The full Tipiṭaka is stored on this device. You can read with no connection at all.';
+  }
+}
+
+async function restoreDownloadUI(){
+  try{
+    const manifest = await buildManifest().catch(() => null);
+    const existing = await idbAllKeys('texts');
+    if (manifest){
+      downloadState.total = manifest.root.length;
+    }
+    downloadState.done = existing.length;
+    if (downloadState.total && downloadState.done >= downloadState.total){
+      document.getElementById('dlHeading').textContent = 'Offline canon ready';
+      document.getElementById('dlSub').textContent = 'The full Tipiṭaka is stored on this device. You can read with no connection at all.';
+      document.getElementById('btnDownload').textContent = 'Re-check for updates';
+    } else if (downloadState.done > 0){
+      document.getElementById('btnDownload').textContent = 'Resume download';
+    }
+    updateDownloadUI();
+  }catch(e){ /* offline on first load with nothing cached yet — fine */ }
+}
+
+/* ============================================================
+   RENDER: NAV TREE
+   ============================================================ */
+function prettify(uid, extra, names){
+  const info = extra.get(uid);
+  const name = names.get(uid);
+  return { acronym: info ? info.acronym : uid.toUpperCase(), title: name || null };
+}
+
+async function renderLeaf(uid, extra, names){
+  const { acronym, title } = prettify(uid, extra, names);
+  const btn = document.createElement('button');
+  btn.className = 'leaf-btn';
+  btn.innerHTML = '<span class="acro">' + acronym + '</span>' + (title ? title : uid);
+  btn.onclick = () => openReader(uid, acronym, title);
+  return btn;
+}
+
+async function renderNode(node, extra, names, depth){
+  if (!node.children){
+    return renderLeaf(node.uid, extra, names);
+  }
+  const det = document.createElement('details');
+  det.className = 'node';
+  const sum = document.createElement('summary');
+  const info = extra.get(node.uid);
+  const nm = names.get(node.uid);
+  sum.textContent = nm || (info ? info.acronym : node.uid);
+  det.appendChild(sum);
+  const body = document.createElement('div');
+  body.className = 'node-body';
+  det.appendChild(body);
+  det.addEventListener('toggle', async function once(){
+    if (!det.open) return;
+    det.removeEventListener('toggle', once);
+    for (const child of node.children){
+      body.appendChild(await renderNode(child, extra, names, depth+1));
+    }
+  }, { once:false });
+  return det;
+}
+
+async function renderGroup(group, extra, names){
+  const det = document.createElement('details');
+  det.className = 'group';
+  const sum = document.createElement('summary');
+  sum.innerHTML = group.label + (group.note ? ' <span class="group-note">' + group.note + '</span>' : '');
+  det.appendChild(sum);
+  const body = document.createElement('div');
+  body.className = 'group-body';
+  det.appendChild(body);
+  let loaded = false;
+  det.addEventListener('toggle', async () => {
+    if (!det.open || loaded) return;
+    loaded = true;
+    body.innerHTML = '<div class="empty-note">Loading structure…</div>';
+    try{
+      const data = await loadTree(group.tree);
+      const rootKey = Object.keys(data)[0];
+      const topNode = { uid: rootKey, children: data[rootKey].map(walkTreeNode) };
+      body.innerHTML = '';
+      for (const child of topNode.children){
+        body.appendChild(await renderNode(child, extra, names, 0));
+      }
+    }catch(e){
+      body.innerHTML = '<div class="empty-note">Couldn\u2019t load this section (needs a connection the first time).</div>';
+    }
+  });
+  return det;
+}
+
+async function renderNav(){
+  const root = document.getElementById('navRoot');
+  root.innerHTML = '';
+  const extra = await loadExtraInfo();
+  const names = await loadNamesMap();
+  for (const pitaka of PITAKAS){
+    const det = document.createElement('details');
+    det.className = 'pitaka';
+    const sum = document.createElement('summary');
+    sum.textContent = pitaka.label;
+    det.appendChild(sum);
+    const body = document.createElement('div');
+    body.className = 'pitaka-body';
+    det.appendChild(body);
+    for (const group of pitaka.groups){
+      if (group.isFolder){
+        const sub = document.createElement('details');
+        sub.className = 'group';
+        const subSum = document.createElement('summary');
+        subSum.textContent = group.label;
+        sub.appendChild(subSum);
+        const subBody = document.createElement('div');
+        subBody.className = 'group-body';
+        sub.appendChild(subBody);
+        for (const child of group.children){
+          subBody.appendChild(await renderGroup(child, extra, names));
+        }
+        body.appendChild(sub);
+      } else {
+        body.appendChild(await renderGroup(group, extra, names));
+      }
+    }
+    root.appendChild(det);
+  }
+}
+
+/* ============================================================
+   READER
+   ============================================================ */
+let currentMode = 'both';
+
+function formatSegment(text){
+  if (!text) return '';
+  let s = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s = s.replace(/_([^_]+)_/g, '<i lang="pli">$1</i>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  s = s.replace(/#(\d+)/g, '<span class="counter">$1</span>');
+  return s.trim();
+}
+
+async function fetchLiveFallback(uid){
+  // used if a text hasn't been downloaded yet but the device is online
+  const manifest = await buildManifest();
+  const rootMap = new Map(manifest.root);
+  const enMap = new Map(manifest.en);
+  const rInfo = rootMap.get(uid);
+  if (!rInfo) return null;
+  const eInfo = enMap.get(uid);
+  const [pali, en] = await Promise.all([
+    fetchJSON(BILARA_BASE + rInfo.path),
+    eInfo ? fetchJSON(BILARA_BASE + eInfo.path) : Promise.resolve(null)
+  ]);
+  const rec = { uid, pali, en, enAuthor: eInfo ? eInfo.author : null };
+  idbPut('texts', rec).catch(()=>{});
+  return rec;
+}
+
+async function openReader(uid, acronym, title){
+  document.getElementById('viewHome').classList.add('hidden');
+  document.getElementById('viewReader').classList.remove('hidden');
+  document.getElementById('btnBack').style.display = 'flex';
+  document.getElementById('topTitle').textContent = acronym;
+
+  const content = document.getElementById('readerContent');
+  content.innerHTML = '<div class="empty-note">Loading…</div>';
+
+  let rec = await idbGet('texts', uid);
+  if (!rec){
+    try{ rec = await fetchLiveFallback(uid); }catch(e){ rec = null; }
+  }
+  if (!rec){
+    content.innerHTML = '<div class="empty-note">This text isn\u2019t downloaded yet, and there\u2019s no connection right now to fetch it live. Connect once, or run the full download from Home.</div>';
+    return;
+  }
+
+  const hasEn = rec.en && Object.keys(rec.en).length > 0;
+  content.innerHTML = '';
+  const h = document.createElement('div');
+  h.innerHTML =
+    '<p class="reader-sub">' + acronym + (rec.enAuthor ? ' · trans. ' + rec.enAuthor : '') + '</p>' +
+    '<h2 class="reader-title">' + (title || uid) + '</h2>' +
+    (hasEn ? '' : '<p class="reader-flag">No published English translation for this text — Pāli root only.</p>');
+  content.appendChild(h);
+
+  const keys = Object.keys(rec.pali || {});
+  const wrap = document.createElement('div');
+  for (const k of keys){
+    const p = rec.pali[k];
+    const e = hasEn ? rec.en[k] : null;
+    const seg = document.createElement('div');
+    seg.className = 'seg ' + (currentMode === 'both' ? (hasEn ? 'side' : 'pali-only') : (currentMode === 'pali' ? 'pali-only' : 'en-only'));
+    seg.innerHTML =
+      '<div class="pali">' + formatSegment(p) + '</div>' +
+      '<div class="en">' + (e ? formatSegment(e) : '') + '</div>';
+    wrap.appendChild(seg);
+  }
+  content.appendChild(wrap);
+  document.getElementById('readerContent').scrollTop = 0;
+  window.__lastReader = { uid, acronym, title };
+}
+
+document.querySelectorAll('.mode-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    currentMode = b.dataset.mode;
+    if (window.__lastReader) openReader(window.__lastReader.uid, window.__lastReader.acronym, window.__lastReader.title);
+  });
+});
+
+/* ============================================================
+   SEARCH (by uid / acronym — fast, works fully offline)
+   ============================================================ */
+async function doSearch(qRaw){
+  const root = document.getElementById('navRoot');
+  const q = qRaw.trim().toLowerCase().replace(/\s+/g,'');
+  if (!q){ renderNav(); return; }
+  const extra = await loadExtraInfo();
+  const names = await loadNamesMap();
+  const matches = [];
+  for (const [uid, info] of extra.entries()){
+    const acro = (info.acronym||'').toLowerCase().replace(/\s+/g,'');
+    if (uid.toLowerCase().startsWith(q) || acro.startsWith(q) || acro.includes(q)){
+      matches.push(uid);
+    }
+    if (matches.length >= 40) break;
+  }
+  root.innerHTML = '';
+  if (matches.length === 0){
+    root.innerHTML = '<div class="empty-note">No match for “' + qRaw + '”. Try a uid like “mn2” or an acronym like “dn 1”.</div>';
+    return;
+  }
+  for (const uid of matches){
+    root.appendChild(await renderLeaf(uid, extra, names));
+  }
+}
+
+let searchDebounce = null;
+document.getElementById('searchBox').addEventListener('input', (e) => {
+  clearTimeout(searchDebounce);
+  const v = e.target.value;
+  searchDebounce = setTimeout(() => doSearch(v), 200);
+});
+
+/* ============================================================
+   NAV / CHROME
+   ============================================================ */
+document.getElementById('btnDownload').addEventListener('click', startDownload);
+
+document.getElementById('btnBack').addEventListener('click', () => {
+  document.getElementById('viewReader').classList.add('hidden');
+  document.getElementById('viewHome').classList.remove('hidden');
+  document.getElementById('btnBack').style.display = 'none';
+  document.getElementById('topTitle').textContent = 'Tipiṭaka Offline';
+});
+document.getElementById('btnHome').addEventListener('click', () => {
+  document.getElementById('viewReader').classList.add('hidden');
+  document.getElementById('viewHome').classList.remove('hidden');
+  document.getElementById('btnBack').style.display = 'none';
+  document.getElementById('topTitle').textContent = 'Tipiṭaka Offline';
+});
+
+document.getElementById('btnTheme').addEventListener('click', () => {
+  const body = document.body;
+  const next = body.dataset.theme === 'ink' ? 'parchment' : 'ink';
+  body.dataset.theme = next;
+  localStorage.setItem('tipitaka-theme', next);
+});
+const savedTheme = localStorage.getItem('tipitaka-theme');
+if (savedTheme) document.body.dataset.theme = savedTheme;
+
+document.getElementById('btnAbout').addEventListener('click', () => document.getElementById('aboutSheet').classList.remove('hidden'));
+document.getElementById('closeAbout').addEventListener('click', () => document.getElementById('aboutSheet').classList.add('hidden'));
+document.getElementById('aboutSheet').addEventListener('click', (e) => { if (e.target.id === 'aboutSheet') e.currentTarget.classList.add('hidden'); });
+
+/* ============================================================
+   INIT
+   ============================================================ */
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+renderNav();
+restoreDownloadUI();
+
+})();
+</script>
 </body>
 </html>
